@@ -1,7 +1,7 @@
 import React from "react";
 import { Link } from "react-router-dom";
 import PhoneLink from "./PhoneLink";
-import blogData from "../data/blogData";
+import { articles as blogData } from "../data/browserBlogCatalog";
 
 const Footer = () => {
   const recentPosts = blogData.slice(0, 5);

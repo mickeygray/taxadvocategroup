@@ -1,5 +1,5 @@
 import { useParams, Link } from "react-router-dom";
-import blogData from "../data/blogData";
+import { articles as blogData } from "../data/browserBlogCatalog";
 import SEO from "./SEO";
 import "./TaxNewsArticle.css";
 import { orgSchema, blogPostingSchema, breadcrumbSchema } from "../utils/structuredData";
