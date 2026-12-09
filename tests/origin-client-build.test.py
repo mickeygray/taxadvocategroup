@@ -104,7 +104,7 @@ class BuildTests(unittest.TestCase):
         work, = self.scratch.iterdir()
         self.assertTrue((work / "node_modules").is_dir())
 
-    def test_failure_retains_only_invocation_scratch(self):
+    def test_failed_build_blocks_retry_without_another_install(self):
         def fail(command, **opts):
             if command[1] == "run":
                 raise subprocess.CalledProcessError(2, command)
@@ -113,18 +113,19 @@ class BuildTests(unittest.TestCase):
             self.build(fail)
         work, = self.scratch.iterdir()
         self.assertTrue((work / "node_modules").is_dir())
+        original_inode = work.stat().st_ino
+        with self.assertRaisesRegex(RuntimeError, "Existing build workspace"):
+            self.build(lambda *args, **opts: self.fail("Previous failed build was retried"))
+        self.assertEqual([w.stat().st_ino for w in self.scratch.iterdir()], [original_inode])
 
-    def test_invalid_output_or_active_consumer_preserves_private_install(self):
+    def test_invalid_output_preserves_private_install(self):
         def invalid(command, **opts):
             self.fake_npm(command, **opts)
             if command[1] == "run":
                 (opts["cwd"] / "build/static/js/main.js").unlink()
         with self.assertRaises(RuntimeError):
             self.build(invalid)
-        def busy(work): raise RuntimeError("busy")
-        with self.assertRaisesRegex(RuntimeError, "busy"):
-            self.build(self.fake_npm, consumers=busy)
-        self.assertEqual(sum((w / "node_modules").is_dir() for w in self.scratch.iterdir()), 2)
+        self.assertEqual(sum((w / "node_modules").is_dir() for w in self.scratch.iterdir()), 1)
 
     def test_concurrent_build_and_source_symlink_refused(self):
         fd = os.open(self.client, os.O_RDONLY)

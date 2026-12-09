@@ -9,7 +9,6 @@ import shutil
 import stat
 import subprocess
 import sys
-import tempfile
 
 
 ORIGIN = Path("/var/www/taxadvocategroup")
@@ -129,7 +128,13 @@ def build_client(root, scratch_parent, run=subprocess.run, consumers=check_consu
         require(not package.get("workspaces") and not os.path.lexists(client / ".npmrc")
                 and all(not p.get("link") and not str(p.get("resolved", "")).startswith("file:")
                         for p in lock["packages"].values()), "Nonportable frontend install")
-        work = Path(tempfile.mkdtemp(prefix="frontend-build-", dir=scratch_parent))
+        # One reserved workspace per origin. A failed prior build keeps its
+        # evidence and blocks another install from consuming the same disk.
+        work = scratch_parent / "tag-site-frontend-build"
+        try:
+            work.mkdir(mode=0o700)
+        except FileExistsError as exc:
+            raise RuntimeError(f"Existing build workspace requires review: {work}") from exc
         identity = work.stat()
         try:
             for p, contents in zip(inputs, data):
