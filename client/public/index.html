@@ -3,6 +3,8 @@
   <head>
     <!-- Basic Meta Tags -->
     <meta charset="utf-8" />
+    <% const blogRevision = require("!!../scripts/blog-catalog-loader.js!../src/data/blogData.js"); %>
+    <script defer id="blog-catalog" data-revision="<%= blogRevision %>" src="%PUBLIC_URL%/data/blog-catalog-v1.js?v=<%= blogRevision %>"></script>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#000000" />
     <meta
